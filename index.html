@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西双版纳家庭出游交互式手册</title>
+<style>
+:root {
+  --bg:#fbf7ef; --paper:#fffdf8; --ink:#4a3828; --muted:#8b7762;
+  --brand:#b26f35; --brand2:#df7f36; --line:#dcc7a5; --soft:#f3eadc;
+  --blue:#526b9b; --green:#4f8b6a; --shadow:0 14px 35px rgba(93,63,32,.13);
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+  "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  background: radial-gradient(circle at top left,#fff7df,transparent 28rem), var(--bg);
+  color:var(--ink); line-height:1.65;
+}
+header {
+  padding:30px 18px 22px; text-align:center;
+  background:linear-gradient(135deg,#fffaf0,#f6e8d2);
+  border-bottom:1px solid var(--line);
+}
+h1 { margin:0; font-size:clamp(28px,5vw,48px); letter-spacing:.06em; color:#6b421f; }
+.subtitle { color:var(--muted); margin-top:8px; font-size:15px; }
+.pills { margin-top:16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.pill { padding:7px 12px; border-radius:999px; background:#fff; border:1px solid var(--line); color:#6b4f32; font-size:14px; }
+.container { max-width:1180px; margin:0 auto; padding:20px 16px 60px; }
+.nav {
+  position:sticky; top:0; z-index:10; background:rgba(251,247,239,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(220,199,165,.6); padding:10px 0; margin:0 -16px 18px;
+}
+.nav-inner { max-width:1180px; margin:0 auto; display:flex; overflow:auto; gap:8px; padding:0 16px; }
+.nav button {
+  white-space:nowrap; border:1px solid var(--line); background:#fffdf8; color:#684523;
+  border-radius:999px; padding:8px 14px; cursor:pointer; font-weight:600;
+}
+.nav button.active, .nav button:hover { background:var(--brand2); color:white; border-color:var(--brand2); }
+.grid { display:grid; grid-template-columns: 1.1fr .9fr; gap:18px; }
+@media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+.card {
+  background:rgba(255,253,248,.92); border:1px solid var(--line); border-radius:22px;
+  box-shadow:var(--shadow); padding:18px; margin-bottom:18px;
+}
+.card h2 { margin:0 0 12px; color:#74491f; font-size:24px; }
+.card h3 { margin:0 0 10px; color:#74491f; }
+.route-card { overflow:hidden; }
+.svg-wrap { width:100%; overflow:auto; border-radius:18px; background:#fcfaf5; border:1px solid #eadbc2; }
+svg { min-width:720px; width:100%; height:auto; display:block; }
+.marker { cursor:pointer; transition:transform .15s ease; transform-origin:center; }
+.marker:hover { transform:scale(1.12); }
+.route-line { fill:none; stroke:#dc7a2f; stroke-width:8; stroke-linecap:round; stroke-linejoin:round; }
+.return-line { fill:none; stroke:var(--blue); stroke-width:6; stroke-linecap:round; stroke-dasharray:10 12; }
+.map-label { font-size:22px; fill:#4d3927; font-weight:700; }
+.map-note { font-size:16px; fill:#70573e; }
+.time-label { font-size:15px; fill:#4f648c; font-weight:600; }
+.tooltip {
+  position:fixed; pointer-events:none; background:#fffdf8; border:1px solid var(--line); border-radius:14px;
+  box-shadow:var(--shadow); padding:10px 12px; display:none; z-index:99; color:var(--ink); max-width:240px;
+}
+.timeline { display:grid; gap:10px; }
+.day {
+  border:1px solid #eadbc2; border-radius:18px; padding:12px; background:#fffaf2; cursor:pointer;
+  transition:.18s ease;
+}
+.day:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(93,63,32,.10); }
+.day.active { border-color:var(--brand2); background:#fff3df; }
+.day-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.badge { background:var(--brand2); color:white; border-radius:999px; padding:3px 9px; font-weight:700; font-size:13px; }
+.day-title { font-weight:800; color:#603d20; }
+.day-date { color:var(--muted); font-size:13px; }
+.detail-panel {
+  border:1px solid var(--line); border-radius:20px; background:#fffdf8; padding:16px; min-height:260px;
+}
+.detail-panel h3 { font-size:22px; margin:0 0 6px; }
+.meta { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.meta span { background:var(--soft); border:1px solid #e2cfb0; border-radius:999px; padding:5px 10px; font-size:14px; color:#694d31; }
+ul { padding-left:1.2em; margin-top:8px; }
+.table { width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:16px; border:1px solid var(--line); }
+.table th, .table td { padding:11px 12px; border-bottom:1px solid #eadbc2; text-align:left; vertical-align:top; }
+.table th { background:#b1865b; color:white; }
+.table tr:last-child td { border-bottom:none; }
+.remind { color:#b24d22; font-weight:800; }
+.section { display:none; }
+.section.active { display:block; }
+.checklist label {
+  display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin:8px 0;
+  background:#fffaf2; border:1px solid #eadbc2; border-radius:14px; cursor:pointer;
+}
+.checklist input { margin-top:6px; transform:scale(1.2); accent-color:var(--brand2); }
+.opt-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+@media (max-width:900px) { .opt-grid { grid-template-columns:1fr; } }
+.opt { border:1px solid #eadbc2; background:#fffaf2; border-radius:16px; padding:12px; }
+.opt .date { color:var(--brand2); font-weight:900; }
+.footer-note { text-align:center; color:var(--muted); padding:22px 0 0; font-size:13px; }
+.print-btn {
+  position:fixed; right:18px; bottom:18px; border:none; border-radius:999px; padding:12px 16px;
+  background:#6f4a2b; color:#fff; box-shadow:var(--shadow); cursor:pointer; font-weight:800;
+}
+@media print {
+  .nav,.print-btn { display:none!important; }
+  .section { display:block!important; page-break-inside:avoid; }
+  body { background:white; }
+  .card { box-shadow:none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>西双版纳家庭出游交互式手册</h1>
+  <div class="subtitle">2026年8月22日—9月1日｜两家人 · 4位成人｜小鹏 P7+ 自驾</div>
+  <div class="pills">
+    <span class="pill">昆明出发</span><span class="pill">抚仙湖短停</span><span class="pill">墨江</span>
+    <span class="pill">那柯里</span><span class="pill">景迈山</span><span class="pill">西双版纳</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="nav">
+    <div class="nav-inner">
+      <button data-section="home" class="active">路线图</button>
+      <button data-section="daily">每日行程</button>
+      <button data-section="banna">版纳优化</button>
+      <button data-section="hotel">住宿退订</button>
+      <button data-section="return">返程建议</button>
+      <button data-section="check">准备清单</button>
+    </div>
+  </div>
+
+  <section id="home" class="section active">
+    <div class="grid">
+      <div class="card route-card">
+        <h2>交互式行程图</h2>
+        <p style="color:var(--muted);margin-top:-6px;">点击或悬停星星，可查看每个停留点信息。路线按地图走向大致缩放，不能替代导航。</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 1050 780" role="img" aria-label="西双版纳自驾行程图">
+            <defs>
+              <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L10,5 L0,10 z" fill="#dc7a2f"></path>
+              </marker>
+              <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#8b5e2c" flood-opacity=".18"/>
+              </filter>
+            </defs>
+            <rect x="20" y="20" width="1010" height="740" rx="22" fill="#fffaf2" stroke="#d7bd92"/>
+            <g opacity=".45">
+              <line x1="180" y1="90" x2="180" y2="690" stroke="#e9ddcb"/>
+              <line x1="360" y1="90" x2="360" y2="690" stroke="#e9ddcb"/>
+              <line x1="540" y1="90" x2="540" y2="690" stroke="#e9ddcb"/>
+              <line x1="720" y1="90" x2="720" y2="690" stroke="#e9ddcb"/>
+              <line x1="60" y1="210" x2="980" y2="210" stroke="#e9ddcb"/>
+              <line x1="60" y1="330" x2="980" y2="330" stroke="#e9ddcb"/>
+              <line x1="60" y1="450" x2="980" y2="450" stroke="#e9ddcb"/>
+              <line x1="60" y1="570" x2="980" y2="570" stroke="#e9ddcb"/>
+              <text x="420" y="385" font-size="64" fill="#d7c8ad">云南</text>
+            </g>
+            <path class="return-line" d="M350 680 C430 390, 620 190, 795 115"/>
+            <path class="route-line" marker-end="url(#arrow)" d="M795 115 C825 135, 840 165, 850 190"/>
+            <path class="route-line" marker-end="url(#arrow)" d="M850 190 C760 270, 690 360, 565 420"/>
+            <path class="route-line" marker-end="url(#arrow)" d="M565 420 C520 455, 465 475, 420 500"/>
+            <path class="route-line" marker-end="url(#arrow)" d="M420 500 C335 565, 260 630, 180 660"/>
+            <path class="route-line" marker-end="url(#arrow)" d="M180 660 C235 680, 300 680, 350 680"/>
+
+            <text class="time-label" x="575" y="160">约1–1.5小时</text>
+            <text class="time-label" x="440" y="270">约3–3.5小时</text>
+            <text class="time-label" x="395" y="405">约2–2.5小时</text>
+            <text class="time-label" x="250" y="545">约3–4小时</text>
+            <text class="time-label" x="350" y="640">约3.5–4.5小时</text>
+            <text class="time-label" x="110" y="705">直返约6.5–8小时，或中途住1晚</text>
+
+            <g id="markers"></g>
+            <g>
+              <circle cx="910" cy="100" r="34" fill="#fffdf8" stroke="#9f8058" stroke-width="2"/>
+              <path d="M910 125 L910 78" stroke="#9f8058" stroke-width="3"/>
+              <path d="M910 72 L900 95 L920 95 Z" fill="#d26934"/>
+              <text x="900" y="62" font-size="22" fill="#6b421f" font-weight="700">N</text>
+            </g>
+            <text x="70" y="735" font-size="18" fill="#6b4f32">路线：昆明 → 抚仙湖 → 墨江 → 那柯里 → 景迈山 → 西双版纳 → 昆明</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>行程安排</h2>
+        <div class="timeline" id="homeList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="daily" class="section">
+    <div class="grid">
+      <div class="card">
+        <h2>每日行程</h2>
+        <div class="timeline" id="dayList"></div>
+      </div>
+      <div class="detail-panel" id="dayDetail"></div>
+    </div>
+  </section>
+
+  <section id="banna" class="section">
+    <div class="card">
+      <h2>西双版纳几天的合理顺序</h2>
+      <p>把版纳的必去项目拆成“抵达日 / 市区日 / 东线日 / 户外日 / 返程机动日”，这样更顺路，也不容易累。</p>
+      <div class="opt-grid">
+        <div class="opt"><div class="date">8/27 抵达日</div><strong>入住 → 晚餐 → 星光夜市</strong><p>第一晚轻松进入版纳氛围。</p></div>
+        <div class="opt"><div class="date">8/28 市区日</div><strong>寺庙 → 泼水广场 → 星光夜市</strong><p>同一天都在市区，最省路程。</p></div>
+        <div class="opt"><div class="date">8/29 东线日</div><strong>中科院植物园 → 勐腊赶集</strong><p>同方向串联，减少折返。</p></div>
+        <div class="opt"><div class="date">8/30 户外日</div><strong>漂流 → 徒步</strong><p>体力型项目集中安排。</p></div>
+        <div class="opt"><div class="date">8/31 机动日</div><strong>补逛 / 休息 / 收拾 / 返程</strong><p>为夜间返程留体力。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hotel" class="section">
+    <div class="card">
+      <h2>住宿与免费退订提醒</h2>
+      <table class="table" id="hotelTable"></table>
+    </div>
+  </section>
+
+  <section id="return" class="section">
+    <div class="card">
+      <h2>8月31日返程建议</h2>
+      <h3>方案A｜直接夜间开回昆明</h3>
+      <p>适合当天休息充分、体力较好、希望少住一晚的情况。缺点是夜间长途驾驶较累。</p>
+      <h3>方案B｜中途住一晚</h3>
+      <p>更稳妥。可以考虑墨江或元江附近，9月1日再继续回昆明。</p>
+      <p class="remind">综合建议：如果8月30日漂流和徒步强度较大，或8月31日白天还想补逛，更推荐中途住一晚。</p>
+    </div>
+  </section>
+
+  <section id="check" class="section">
+    <div class="card">
+      <h2>行前准备清单</h2>
+      <div class="checklist">
+        <label><input type="checkbox">身份证、驾驶证、行驶证、酒店订单截图</label>
+        <label><input type="checkbox">手机支架、充电线、车载补给、纸巾、矿泉水</label>
+        <label><input type="checkbox">防晒霜、帽子、墨镜、防蚊液、雨具</label>
+        <label><input type="checkbox">漂流替换衣物、防水袋、小毛巾</label>
+        <label><input type="checkbox">常备药品、晕车药、创可贴、肠胃药</label>
+        <label><input type="checkbox">小鹏P7+补能点提前收藏，长途日尽量满电出发</label>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">本网页为单文件交互式手册，可直接发给同行家人打开查看。车程仅为估算，实际以导航为准。</div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+<button class="print-btn" onclick="window.print()">打印 / 另存PDF</button>
+
+<script>
+const days = [{"day": "D1", "date": "8月22日 周六", "title": "昆明 → 抚仙湖 → 墨江", "stay": "墨江", "drive": "昆明→抚仙湖约1–1.5小时；抚仙湖→墨江约3–3.5小时", "plan": ["中午从昆明出发", "抚仙湖短暂停留约1小时", "前往墨江入住休息"], "tips": "当天驾驶时间较长，晚上以休整为主。"}, {"day": "D2", "date": "8月23日 周日", "title": "墨江 → 那柯里", "stay": "那柯里", "drive": "约2–2.5小时", "plan": ["白天在墨江玩一会", "下午前往那柯里", "办理民宿入住，休息逛吃"], "tips": "那柯里适合慢节奏，不建议排太满。"}, {"day": "D3", "date": "8月24日 周一", "title": "那柯里休闲日", "stay": "那柯里", "drive": "机动", "plan": ["休息", "逛吃", "慢游那柯里周边"], "tips": "这一天主要用于调整体力。"}, {"day": "D4", "date": "8月25日 周二", "title": "那柯里 → 景迈山", "stay": "景迈山", "drive": "约3–4小时", "plan": ["上午从那柯里退房", "前往景迈山", "同一家酒店分开预订，入住后休息"], "tips": "景迈山路段建议白天行驶。"}, {"day": "D5", "date": "8月26日 周三", "title": "景迈山游玩", "stay": "景迈山", "drive": "景区内机动", "plan": ["古茶林", "茶山风景", "拍照、喝茶、慢游"], "tips": "今天节奏放慢，为第二天前往西双版纳留体力。"}, {"day": "D6", "date": "8月27日 周四", "title": "景迈山 → 西双版纳", "stay": "西双版纳", "drive": "约3.5–4.5小时", "plan": ["从景迈山出发", "抵达西双版纳办理入住", "晚间建议星光夜市"], "tips": "第一晚安排轻松夜市最合适。"}, {"day": "D7", "date": "8月28日 周五", "title": "西双版纳市区精华日", "stay": "西双版纳", "drive": "市区通勤约10–30分钟", "plan": ["寺庙", "泼水广场", "星光夜市"], "tips": "市区景点集中，放在同一天更省路程。"}, {"day": "D8", "date": "8月29日 周六", "title": "中科院植物园 → 勐腊赶集", "stay": "西双版纳", "drive": "景洪→植物园约1–1.5小时；植物园→勐腊约0.5小时", "plan": ["早出发去中科院植物园", "下午顺路去勐腊赶集", "晚上返回西双版纳住宿"], "tips": "东线景点同方向串联，减少折返。"}, {"day": "D9", "date": "8月30日 周日", "title": "漂流 + 徒步", "stay": "西双版纳", "drive": "视项目点位，单程约0.5–1.5小时", "plan": ["漂流", "徒步", "根据天气和体力灵活调整"], "tips": "户外日建议带替换衣物、防水袋、防晒和防蚊用品。"}, {"day": "D10", "date": "8月31日 周一", "title": "机动 + 夜间返程", "stay": "车上 / 中途待定", "drive": "西双版纳→昆明直返约6.5–8小时", "plan": ["白天补逛或休息", "整理行李、提前补能", "晚上直接返昆明，或中途住一晚"], "tips": "如果当天较累，建议在墨江或元江附近中转住一晚。"}, {"day": "D11", "date": "9月1日 周二", "title": "回到昆明", "stay": "—", "drive": "若中转：中转地→昆明约2.5–4小时", "plan": ["若8月31日直返，则当天休整", "若中途住一晚，则继续回昆明"], "tips": "返程优先考虑安全和体力。"}];
+const hotels = [["8/22–8/23", "墨江秘境奇缘民族主题酒店", "秘境大床房 2间", "8/22 18:00前可免费取消"], ["8/23–8/25", "瑞禾居民宿（普洱思茅区）", "整套130㎡｜3居3床3卫1厅｜宜住6人", "8/23 00:00前可免费取消"], ["8/25–8/27", "初见茶宿（景迈山古茶林风景区店）", "同一家酒店分开预订", "8/25 14:00前可免费取消"], ["8/27–8/31", "西双版纳民宿", "整套118㎡｜2居2床3卫1厅｜宜住4人", "8/26 18:00前可免费取消"]];
+const markers = [{"name": "昆明", "x": 795, "y": 115, "note": "8/22出发｜9/1抵达"}, {"name": "抚仙湖", "x": 850, "y": 190, "note": "停留约1小时"}, {"name": "墨江", "x": 565, "y": 420, "note": "8/22住1晚"}, {"name": "那柯里", "x": 420, "y": 500, "note": "8/23–8/25住2晚"}, {"name": "景迈山", "x": 180, "y": 660, "note": "8/25–8/27住2晚"}, {"name": "西双版纳", "x": 350, "y": 680, "note": "8/27–8/31住4晚"}];
+
+function starPath(x, y, r1=20, r2=9) {
+  let pts = [];
+  for (let i=0; i<10; i++) {
+    const a = -Math.PI/2 + i*Math.PI/5;
+    const r = i%2===0 ? r1 : r2;
+    pts.push([x + r*Math.cos(a), y + r*Math.sin(a)].join(','));
+  }
+  return pts.join(' ');
+}
+
+function renderMarkers() {
+  const g = document.getElementById('markers');
+  markers.forEach(m => {
+    const group = document.createElementNS('http://www.w3.org/2000/svg','g');
+    group.setAttribute('class','marker');
+    group.dataset.name = m.name;
+    group.dataset.note = m.note;
+    group.innerHTML = `
+      <polygon points="${starPath(m.x,m.y)}" fill="#f6c543" stroke="#8a6424" stroke-width="1.5" filter="url(#shadow)"></polygon>
+      <text class="map-label" x="${m.x+24}" y="${m.y-8}">${m.name}</text>
+      <text class="map-note" x="${m.x+24}" y="${m.y+18}">${m.note}</text>
+    `;
+    group.addEventListener('mousemove', e => showTip(e, `<strong>${m.name}</strong><br>${m.note}`));
+    group.addEventListener('mouseleave', hideTip);
+    g.appendChild(group);
+  });
+}
+
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  t.innerHTML = html;
+  t.style.display = 'block';
+  t.style.left = Math.min(e.clientX + 14, window.innerWidth - 260) + 'px';
+  t.style.top = (e.clientY + 14) + 'px';
+}
+function hideTip() { document.getElementById('tooltip').style.display = 'none'; }
+
+function renderDayList(targetId, compact=false) {
+  const el = document.getElementById(targetId);
+  el.innerHTML = days.map((d,i) => `
+    <div class="day ${i===0 && targetId==='dayList' ? 'active' : ''}" data-i="${i}">
+      <div class="day-head">
+        <div>
+          <span class="badge">${d.day}</span>
+          <span class="day-title">${d.title}</span>
+          <div class="day-date">${d.date}｜住：${d.stay}</div>
+        </div>
+      </div>
+      ${compact ? '' : `<div style="color:var(--muted);font-size:14px;margin-top:6px;">${d.drive}</div>`}
+    </div>
+  `).join('');
+  el.querySelectorAll('.day').forEach(item => {
+    item.addEventListener('click', () => {
+      if (targetId === 'dayList') {
+        el.querySelectorAll('.day').forEach(x => x.classList.remove('active'));
+        item.classList.add('active');
+        renderDetail(Number(item.dataset.i));
+      } else {
+        showSection('daily');
+        setTimeout(() => {
+          const dayItems = document.querySelectorAll('#dayList .day');
+          dayItems[Number(item.dataset.i)]?.click();
+        }, 0);
+      }
+    });
+  });
+}
+
+function renderDetail(i=0) {
+  const d = days[i];
+  document.getElementById('dayDetail').innerHTML = `
+    <span class="badge">${d.day}</span>
+    <h3>${d.date}｜${d.title}</h3>
+    <div class="meta"><span>住宿：${d.stay}</span><span>车程：${d.drive}</span></div>
+    <strong>今日安排</strong>
+    <ul>${d.plan.map(x => `<li>${x}</li>`).join('')}</ul>
+    <p class="remind">提醒：${d.tips}</p>
+  `;
+}
+
+function renderHotels() {
+  const h = document.getElementById('hotelTable');
+  h.innerHTML = `
+    <tr><th>日期</th><th>住宿</th><th>房型/说明</th><th>免费退订时间</th></tr>
+    ${hotels.map(row => `<tr>
+      <td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td class="remind">${row[3]}</td>
+    </tr>`).join('')}
+  `;
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.section === id));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => showSection(b.dataset.section)));
+
+renderMarkers();
+renderDayList('homeList', true);
+renderDayList('dayList');
+renderDetail(0);
+renderHotels();
+</script>
+</body>
+</html>
